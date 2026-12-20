@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>河洛與八卦 · 李宗諺讀書室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#203d39;font:16px/1.75 "Microsoft JhengHei",sans-serif}main{max-width:1140px;margin:auto;padding:22px 4%}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid #ccc7b9;padding-bottom:16px}h1,h2,strong,.serif{font-family:"Songti TC","PMingLiU",serif}h1{font-size:clamp(27px,4vw,42px);margin:16px 0 0;letter-spacing:.06em}h2{font-size:27px;margin:6px 0}small,footer{color:#60706a;font-size:14px}b{color:#a3442b}i{font-style:normal;background:#a3442b;color:white;padding:5px 7px;margin-right:10px;border-radius:4px}button{font:inherit;color:inherit;background:transparent;border:1px solid #c9c9ba;border-radius:7px;padding:6px 13px;cursor:pointer}button:hover{background:#e3e9df}button:focus-visible{outline:3px solid #cd8631}button.on,.go{background:#1c5149;color:white;border-color:#1c5149}nav{margin:20px 0}nav button{flex:1;white-space:nowrap;padding:9px 4px}section{display:grid;grid-template-columns:1.15fr 1fr;background:#fffef9;border:1px solid #dedacf;border-radius:16px;overflow:hidden;box-shadow:0 9px 32px #3d382608}article,aside{padding:clamp(16px,3vw,34px)}article{background:radial-gradient(circle,#fffef8,#eeede1)}aside{align-self:center}.board{position:relative;aspect-ratio:1;max-width:446px;margin:14px auto;container-type:inline-size}.ring{position:absolute;inset:10%;border:1px solid #b5b69f;border-radius:50%;box-shadow:0 0 0 7px #f3f1e6,0 0 0 8px #cfccb9}.tile{position:absolute;transform:translate(-50%,-50%);width:21%;height:21%;padding:0;border-radius:50%;background:#fffef9;font-size:3.35cqw;line-height:1.35;box-shadow:0 2px 5px #263a3520}.tile strong{display:block;font-size:6.1cqw}.tile.sel{background:#a3442b;color:white;border-color:#a3442b}.pair{border:2px dashed #ab603e;background:#f9e9d9}.grid .tile{width:30%;height:30%;border-radius:9px;font-size:4cqw}.grid strong{font-size:9cqw}.he .tile{width:31%;height:31%;font-size:3.8cqw}.dots{display:flex;justify-content:center;gap:.45cqw;margin:1.3cqw 0}.dots span{border:1px solid;border-radius:50%;width:1.9cqw;height:1.9cqw}.solid span{background:currentColor}.gua{display:inline-grid;width:7.5cqw;gap:.7cqw;vertical-align:middle;margin-right:.6cqw}.gua span{height:1.3cqw;background:currentColor}.gua .yin{background:linear-gradient(90deg,currentColor 42%,transparent 42% 58%,currentColor 58%)}.box{padding:14px 17px;background:#f4f1e7;border-left:3px solid #ac5637;margin:18px 0}.opts{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}.opts button{flex:auto}footer{margin:18px 0}dialog{width:min(1100px,96%);border:none;border-radius:12px;background:#faf8f1;color:inherit}dialog::backdrop{background:#0a2424b0}dialog img{width:100%;display:block}dialog .row{position:sticky;top:0;background:#faf8f1;padding:6px}p{margin:10px 0}.hint{text-align:center;font-size:14px;color:#50625c}progress{accent-color:#a3442b;width:95px} @media(max-width:760px){section{display:block}nav button{flex:1 1 29%}main{padding:12px 3%}article{padding:12px}header small{display:none}.board{max-width:365px}nav{margin:12px 0}h1{margin-top:8px}}
+.side{display:flex;align-items:center;justify-content:center;gap:1.6cqw}.side .dots{flex-direction:column}.he .tile{line-height:1.25}</style>
+<main><header><div><i>易</i>李宗諺　／　大玄空風水揭秘</div><small>第三秘　卷頁 51 – 74</small><small>學習版 · 原書頁碼見下方</small></header>
+<nav id="nav"></nav><h1 id="title"></h1><div id="lead"></div><br>
+<section><article><div class="row"><small id="label"></small><button id="flip" onclick="north=!north;render()">切換</button></div><div id="board" class="board"></div><div class="hint" id="hint"></div></article><aside id="lesson" aria-live="polite"></aside></section>
+<footer><span id="ref"></span><div><button onclick="jump(k-1)" id="prev">上一步</button> <button class="go" id="next" onclick="jump(k+1)">下一步</button></div></footer>
+<small>依李宗諺《大玄空風水揭秘》第三秘整理。互動圖、比較與測驗為學習輔助。書中陰陽、五行與節氣的配屬按傳統術數理解。</small></main>
+
+<script>
+const $=id=>document.getElementById(id),dirs='南 西南 西 西北 北 東北 東 東南 中'.split(' '),early='乾巽坎艮坤震離兌',late='離坤兌乾坎艮震巽',luo=[9,2,7,6,1,8,3,4,5],he=[2,0,4,0,1,0,3,0,5],elem=' 水火木金土',names='乾兌離震巽坎艮坤',images='天澤火雷風水山地',season='夏至 立秋 秋分 立冬 冬至 立春 春分 立夏'.split(' '),lines=[[7,0,1],[6,8,2],[5,4,3],[7,6,5],[0,8,4],[1,2,3],[7,8,3],[1,8,5]],chap=['河圖','洛書','先天','後天','疊圖','自測'],refs=['52–54','55–58','62–67','69–74','65、70','51–74'];
+let k=0,d=4,north=false,mode=0,line=0,step=0,q=0,answer='',score=0;
+function jump(n){k=(n+6)%6;mode=step=line=0;if(d===8&&k>1||k===0&&d%2)d=4;if(k===5){score=q=0;answer=''}render()}
+function pick(i){d=i;if(k===1)mode=0;render()}
+function btn(t,fn,on=false){return '<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+t+'</button>'}
+function opts(arr){return '<div class="opts">'+arr.map((t,i)=>btn(t,'mode='+i+';step=0;render()',i===mode)).join('')+'</div>'}
+function dots(n){return '<div class="dots '+(n%2?'':'solid')+'">'+'<span></span>'.repeat(n)+'</div>'}
+function bits(g){return (7-names.indexOf(g)).toString(2).padStart(3,'0')}
+function trig(g){return '<span aria-hidden="true" class="gua">'+[...bits(g)].reverse().map(x=>'<span class="'+(x==='0'?'yin':'')+'"></span>').join('')+'</span>'+g}
+function im(g){return images[names.indexOf(g)]}
+const box=t=>'<div class="box">'+t+'</div>',heading=t=>'<h2>'+t+'</h2>',opp=i=>(i+4)%8;
+function render(){
+$('nav').innerHTML=chap.map((t,i)=>btn('0'+(i+1)+'　'+t,'jump('+i+')',i===k)).join('')
+$('title').textContent=['河圖，兩數為一組','洛書，九數各居一宮','先天，看對面的卦','後天，沿四時走一圈','同一方位，兩套卦序','合上書，試著找位置'][k]
+$('lead').textContent=['先找北方的一與六，再看其餘四組有甚麼規律。','先認四正與四隅，再用乘法走一遍李氏的圖。','選一卦，由下往上讀三爻，再和對面逐爻比較。','從北方冬至出發，依次經過東、南、西，回到北方。','先固定一個方向，再換成追蹤同一個卦。','按圖上的方位作答。答完每題都可以查看理由。'][k]
+$('flip').textContent=north?'改為南上':'改為北上';$('label').textContent=north?'北上南下 · 西左東右':'原書方位 · 南上北下 · 東左西右'
+$('ref').textContent='參讀書頁 '+refs[k]+'　／　'+(k+1)+' of 6';$('prev').disabled=k===0;$('next').textContent=k===5?'回到河圖':'下一步 · '+chap[k+1];
+let a=he[d],g=early[d],h=late[d],o=opp(d),f=dirs[d]+(d===8?'央':'方'),s='',selected=[d],pair=[],hint='',seq=[4,6,0,2,4,1,7,5,3,1],path=[4,5,6,7,0,1,2,3],target=late.indexOf(g);
+if(k===0){
+hint='○ 奇數為陽　● 偶數為陰　｜　內為生數，外為成數'
+s='<b>生數與成數</b>'+heading(f+' · '+elem[a]+'　'+a+' ＋ 5 ＝ '+(a+5))+'生數是 '+a+'，成數是 '+(a+5)+'。兩數同屬'+elem[a]+'，一奇一偶。'+box('從北、南、東、西到中央，先排 1、2、3、4、5，再把每個數加五，就得到 6、7、8、9、10。')+'試試點選東方。看到 3 和 8 了嗎？換到洛書時，東方只留一個數。<div class="opts">'+btn('下一組 →','pick(he.indexOf('+ (a%5+1)+'))')+'</div>'
+}
+if(k===1){
+s=opts(['對宮合十','乘法推演','三數合十五']);hint='點選任一宮，回到對宮觀察'
+if(!mode){if(d!==8)pair=[o];s+=heading(f+' · '+luo[d])+(d===8?'五居中宮。從任一方穿過中宮到對面，都會經過五。':f+'的 '+luo[d]+' 在'+(d%2?'四隅，屬偶數':'四正，屬奇數')+'。對面是'+dirs[o]+'方的 '+luo[o]+'。')+box(d===8?'對宮兩數合十，再加中五，便得十五。':luo[d]+' ＋ '+luo[o]+' ＝ 10<br>'+luo[d]+' ＋ 5 ＋ '+luo[o]+' ＝ 15')+'原書南在上，故「戴九履一，左三右七」。轉成北在上時，數字仍跟著方位走。'}
+if(mode===1){let m=step<4?3:2,x=step<4?step:step+1,u=seq[x],v=seq[x+1];selected=[u];pair=[v];s+=heading((m===3?'奇數乘三':'偶數乘二')+' · '+(step+1)+'/8')+dirs[u]+'方起，乘完只看個位數。'+box(luo[u]+' × '+m+' ＝ '+luo[u]*m+'，取 '+luo[v]+' → '+dirs[v]+'方')+'四正　1 → 3 → 9 → 7 → 1<br>四隅　2 → 4 → 8 → 6 → 2<div class="opts">'+btn('上一步','step=(step+7)%8;render()')+btn('下一步 →','step=(step+1)%8;render()')+'</div>這是第 58 頁的記法。五留在中央。'}
+if(mode===2){selected=lines[line];s+=heading('八條線 · '+(line+1)+'/8')+box(selected.map(i=>luo[i]).join(' ＋ ')+' ＝ 15')+'三橫、三直、兩斜都成立。留意沒有穿過中宮的橫列也能合十五。<div class="opts">'+btn('換一條線','line=(line+1)%8;render()')+'</div>'}
+}
+
+if(k===2){pair=[o];hint='實線為陽，斷線為陰。所有卦都轉正，從下往上讀。'
+s='<b>先天為體 · 第 65 頁</b>'+heading(g+'為'+im(g)+'　↔　'+early[o]+'為'+im(early[o]))+['天地定位','雷風相薄','水火不相射','山澤通氣'][d%4]+'。'+f+'的'+g+'與'+dirs[o]+'方的'+early[o]+'相對。'+box([...bits(g)].map((x,i)=>['初爻','二爻','上爻'][i]+'　'+g+'為'+(x==='1'?'陽':'陰')+'　↔　'+early[o]+'為'+(x==='1'?'陰':'陽')).join('<br>'))+'每爻都相反。三個位置各有陰、陽兩種選擇，合共 2 × 2 × 2 ＝ 8 種。<div class="opts">'+btn('看對面','pick('+o+')')+btn('換一對','pick('+((d+1)%8)+')')+'</div>'}
+if(k===3){let v=(d+1)%8;pair=[v];hint='實色是目前節氣，虛線是下一站'
+s='<b>後天為用 · 第 70 頁</b>'+heading(season[d]+' · '+f+' · '+h)+h+'為'+im(h)+'，位在洛書的 '+luo[d]+' 宮。'+box(['夏至陽極，接著陰氣漸長。','立秋接在夏至與秋分之間。','秋分晝夜約等長，接著夜漸長。','立冬在秋分之後、冬至之前。','冬至陰極，李氏以一陽初生解釋此處。','立春在冬至之後、春分之前。','春分晝夜約等長，接著日漸長。','立夏在春分之後、夏至之前。'][d])+'一圈只取二十四節氣中的八個節點。先記坎冬、震春、離夏、兌秋，再把四立填進四隅。<div class="opts">'+btn('回冬至','pick(4)')+btn('下一站 · '+season[v],'pick('+v+')')+'</div>'}
+if(k===4){hint='每格由上往下讀　方位與洛書數 ／ 先天 ／ 後天'
+s=opts(['固定方位','追蹤同一卦'])
+if(mode){pair=[target];s+=heading(g+'卦 · '+f+' → '+dirs[target]+'方')+'先天的'+g+'為'+im(g)+'。找後天的'+g+'，要移到'+dirs[target]+'方。'+box('先天　'+dirs[d]+'方　'+g+'<br>後天　'+dirs[target]+'方　'+g+'　洛書 '+luo[target]+'　'+season[target])+'點選任一格的先天卦，虛線會標出它在後天的位置。'}
+else{s+=heading(f+' · '+g+' → '+h)+box('先天　'+g+'為'+im(g)+'，對宮是'+early[o]+'。<br>後天　'+h+'為'+im(h)+'，配'+season[d]+'。')+(he[d]?'河圖在此配 '+a+'、'+(a+5)+'，屬'+elem[a]+'。':'河圖的五組數未另配四隅。')+'洛書在此為 '+luo[d]+'。把方位固定，才看得出各圖在回答不同的問題。'}
+s+='<div class="opts">'+btn('換一方','pick('+((d+1)%8)+')')+'</div>'}
+if(k===5){let item=quiz[q];selected=[];hint='點選方位作答';s='<b>第 '+Math.min(q+1,quiz.length)+' 題 ／ '+quiz.length+'　答對 '+score+' 題</b>'
+if(!item)s+=heading('完成一輪')+box('答對 '+score+' ／ '+quiz.length+' 題。')+btn('重新練習','jump(5)')
+else {s+=heading(item[0]);if(answer){selected=[item[1]];s+=box(answer+'<br>'+item[2])+btn(q===quiz.length-1?'查看成績':'下一題 →','advanceQuiz()',true)}else s+='先想想題目用的是哪一張圖，再找方位。'}}
+$('lesson').innerHTML=s;$('hint').textContent=hint
+let grid=k===1||k===4||k===5,html=grid?'':'<div class="ring"></div>'
+$('board').className='board '+(grid?'grid':k===0?'he':'')
+for(let i=0;i<9;i++){
+if(k===0&&!he[i]||i===8&&[2,3].includes(k))continue
+let j=i===8?8:(i+(north?4:0))%8,r=j*Math.PI/4,x=i===8?0:Math.sin(r),y=i===8?0:-Math.cos(r),u=grid?Math.round(x)*33:x*(k===0?34:39),v=grid?Math.round(y)*33:y*(k===0?34:39),n=he[i],t=dirs[i],z=''
+if(k===0){let inner=dots(n),outer=dots(n+5),mid='<strong style="font-size:4.4cqw">'+t+' · '+elem[n]+'</strong>'+n+' 與 '+(n+5);z=j===0?outer+mid+inner:inner+mid+outer;if(j===2||j===6)z='<div class=side>'+(j===2?inner:outer)+'<div>'+mid+'</div>'+(j===2?outer:inner)+'</div>';if(j===8)z=mid+dots(n)+dots(n+5)}
+if(k===1)z=t+'<strong>'+luo[i]+'</strong>'
+if(k===2||k===3)z=t+'<strong>'+trig(k===2?early[i]:late[i])+'</strong>'+(k===2?im(early[i]):season[i])
+if(k===4)z=i===8?'中宮<br>五':t+' · '+luo[i]+'<br>先 '+trig(early[i])+'<br>後 '+trig(late[i])
+if(k===5)z=t
+html+='<button class="tile '+(selected.includes(i)?'sel':pair.includes(i)?'pair':'')+'" style="left:'+(50+u)+'%;top:'+(50+v)+'%" onclick="'+(k===5?'check':'pick')+'('+i+')">'+z+'</button>'
+}
+$('board').innerHTML=html}
+const quiz=[['河圖的一、六同屬水，在哪裡？',4,'北方，生數一加五得六。'],['河圖的成數八在哪裡？',6,'八減五得三，三八同在東方，屬木。'],['洛書中，四的對宮在哪裡？',3,'四在東南，對宮六在西北，合十。'],['洛書的三乘三，走到哪裡？',0,'三乘三得九，九在南。'],['先天的離火在哪裡？',6,'先天離東、坎西，水火相對。'],['先天的乾天對面是哪一方？',4,'乾南坤北，天地定位。'],['後天的離火在哪裡？',0,'後天離在南，配夏至，洛書九。'],['後天立冬配哪一方？',3,'立冬配乾，居西北。'],['先天的坤在北，後天的坤在哪裡？',1,'後天坤在西南，配立秋。'],['哪一方先天為兌，後天為巽？',7,'東南，洛書四，後天配立夏。']]
+function advanceQuiz(){if(answer){q++;answer='';render()}}
+function check(i){if(answer||!quiz[q])return;let ok=i===quiz[q][1];if(ok)score++;answer=ok?'答對了。':'你選了'+dirs[i]+'，正解是'+dirs[quiz[q][1]]+'。';render()}
+render()</script></html>
